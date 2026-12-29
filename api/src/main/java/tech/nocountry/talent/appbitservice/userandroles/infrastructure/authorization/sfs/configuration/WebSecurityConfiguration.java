@@ -1,6 +1,7 @@
 package tech.nocountry.talent.appbitservice.userandroles.infrastructure.authorization.sfs.configuration;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -17,6 +18,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.util.StringUtils;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -24,7 +26,7 @@ import tech.nocountry.talent.appbitservice.userandroles.infrastructure.authoriza
 import tech.nocountry.talent.appbitservice.userandroles.infrastructure.hashing.bcrypt.BCryptHashingService;
 import tech.nocountry.talent.appbitservice.userandroles.infrastructure.tokens.jwt.BearerTokenService;
 
-import java.util.Arrays;
+import java.util.List;
 
 /** Configuración de seguridad Web con Spring Security. */
 @Configuration
@@ -59,29 +61,23 @@ public class WebSecurityConfiguration {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+    public CorsConfigurationSource corsConfigurationSource(
+            @Value("${app.cors.allowed-origins}") String allowedOrigins
+    ) {
         CorsConfiguration configuration = new CorsConfiguration();
-
-        configuration.setAllowedOrigins(Arrays.asList(
-                "http://localhost:5173",
-                "http://127.0.0.1:5173",
-                "http://localhost:5174",
-                "http://localhost:5175",
-                "http://localhost:8080",
-                "http://localhost:3000"
-        ));
-
-        configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
-        configuration.setAllowedHeaders(Arrays.asList(
+        configuration.setAllowedOrigins(StringUtils.commaDelimitedListToSet(allowedOrigins).stream().toList());
+        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
+        configuration.setAllowedHeaders(List.of(
                 "Origin",
                 "Content-Type",
                 "Accept",
                 "Authorization",
                 "Access-Control-Allow-Origin",
                 "Access-Control-Allow-Credentials",
-                "X-Correlation-ID"
+                "X-Correlation-ID",
+                "X-Rate-Limit-Remaining"
         ));
-        configuration.setExposedHeaders(Arrays.asList(
+        configuration.setExposedHeaders(List.of(
                 "Authorization",
                 "Access-Control-Allow-Origin",
                 "Access-Control-Allow-Credentials",
@@ -107,15 +103,8 @@ public class WebSecurityConfiguration {
                 .authorizeHttpRequests(authorizeRequests -> authorizeRequests
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(
-                                "/api/v1/employability/**",
-                                "/api/v1/mentorship/**",
-                                "/api/v1/telemetry/**",
-                                "/api/v1/inclusion/**",
-                                "/api/v1/demographics/**",
-                                "/api/v1/assistant/**",
-                                "/api/v1/map/**",
-                                "/api/v1/data/**",
-                                "/api/v1/auth/**",
+                                "/actuator/health",
+                                "/actuator/health/**",
                                 "/images/**",
                                 "/css/**",
                                 "/js/**",
@@ -126,9 +115,28 @@ public class WebSecurityConfiguration {
                                 "/swagger-resources/**",
                                 "/scalar/**",
                                 "/favicon.svg",
-                                "/favicon.ico",
-                                "/actuator/**"
+                                "/favicon.ico"
                         ).permitAll()
+                        .requestMatchers(HttpMethod.POST,
+                                "/api/v1/auth/sign-in",
+                                "/api/v1/assistant/queries",
+                                "/api/v1/data/query"
+                        ).permitAll()
+                        .requestMatchers(HttpMethod.GET,
+                                "/api/v1/employability/**",
+                                "/api/v1/mentorship/**",
+                                "/api/v1/telemetry/**",
+                                "/api/v1/inclusion/**",
+                                "/api/v1/demographics/**",
+                                "/api/v1/map/**"
+                        ).permitAll()
+                        .requestMatchers(
+                                "/api/v1/users/**",
+                                "/api/v1/roles/**",
+                                "/api/v1/auth/sign-up",
+                                "/api/v1/mentorship/**",
+                                "/api/v1/demographics/**"
+                        ).hasAuthority("ADMIN")
                         .anyRequest().authenticated());
 
         http.authenticationProvider(authenticationProvider());

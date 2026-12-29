@@ -3,11 +3,16 @@ import axios from "axios";
 /**
  * Shared Axios client for all backend API calls.
  *
- * baseURL defaults to http://localhost:8089/api/v1.
- * Override via VITE_API_BASE_URL env variable.
+ * Set VITE_API_BASE_URL to the API origin for production builds.
  */
+const apiOrigin = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+
+if (import.meta.env.PROD && !apiOrigin) {
+  throw new Error("VITE_API_BASE_URL must be set for production builds.");
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL ? `${import.meta.env.VITE_API_BASE_URL}/api/v1` : "/api/v1",
+  baseURL: apiOrigin ? `${apiOrigin}/api/v1` : "/api/v1",
   timeout: 15_000,
   headers: {
     "Content-Type": "application/json",

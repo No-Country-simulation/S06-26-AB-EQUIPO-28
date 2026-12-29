@@ -2,7 +2,6 @@ package tech.nocountry.talent.appbitservice.userandroles.interfaces.rest.control
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -26,7 +25,6 @@ import tech.nocountry.talent.appbitservice.userandroles.interfaces.rest.resource
 @RequestMapping(value = "/api/v1/auth", produces = MediaType.APPLICATION_JSON_VALUE)
 @RequiredArgsConstructor
 @Validated
-@Profile("dev")
 public class AuthenticationController implements AuthenticationDocs {
     private final SignInEndpoint signInEndpoint;
     private final SignUpEndpoint signUpEndpoint;

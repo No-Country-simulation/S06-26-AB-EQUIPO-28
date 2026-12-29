@@ -1,5 +1,4 @@
 import { useCallback, useState, useRef } from "react";
-import { generatePdfReport } from "./generateReport.ts";
 import type { IndicatorValue } from "@/entities/indicator";
 import type { AiResponse } from "@/entities/ai-agent";
 import type { Region } from "@/entities/region";
@@ -26,6 +25,7 @@ export function useExportPdf(options: UseExportPdfOptions) {
   const exportPdf = useCallback(async () => {
     setExporting(true);
     try {
+      const { generatePdfReport } = await import("./generateReport.ts");
       await generatePdfReport({
         region: optionsRef.current.region,
         indicators: optionsRef.current.indicators,

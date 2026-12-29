@@ -59,7 +59,7 @@ public class Bucket4jConfig {
     public FilterRegistrationBean rateLimitFilter() {
         FilterRegistrationBean<OncePerRequestFilter> registrationBean = new FilterRegistrationBean<>();
         registrationBean.setFilter(new RateLimitFilter(this));
-        registrationBean.addUrlPatterns("/api/v1/assistant/*");
+        registrationBean.addUrlPatterns("/api/v1/assistant/*", "/api/v1/data/*");
         registrationBean.setOrder(1);
         registrationBean.setName("rateLimitFilter");
         return registrationBean;
@@ -104,16 +104,6 @@ public class Bucket4jConfig {
         }
 
         private String getClientKey(HttpServletRequest request) {
-            String apiKey = request.getHeader("X-API-Key");
-            if (apiKey != null && !apiKey.isBlank()) {
-                return "api-key:" + apiKey;
-            }
-
-            String xForwardedFor = request.getHeader("X-Forwarded-For");
-            if (xForwardedFor != null && !xForwardedFor.isBlank()) {
-                return "ip:" + xForwardedFor.split(",")[0].trim();
-            }
-
             return "ip:" + request.getRemoteAddr();
         }
     }

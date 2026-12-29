@@ -1,9 +1,51 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type ComponentProps } from "react";
 import { useNavigate } from "react-router-dom";
 import { useLanguage } from "@/shared/lib/i18n";
 import { Button } from "@/shared/ui/Button";
-import { LandingMap } from "./LandingMap.tsx";
+import { Spinner } from "@/shared/ui/Spinner";
 import { Activity } from "lucide-react";
+
+const LandingMap = lazy(() =>
+  import("./LandingMap.tsx").then(({ LandingMap }) => ({ default: LandingMap })),
+);
+
+function DeferredLandingMap(props: ComponentProps<typeof LandingMap>) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [shouldLoad, setShouldLoad] = useState(false);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    if (!("IntersectionObserver" in window)) {
+      setShouldLoad(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setShouldLoad(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={containerRef} className={props.className} style={props.style}>
+      {shouldLoad ? (
+        <Suspense fallback={<div className="flex h-full w-full items-center justify-center"><Spinner size="sm" /></div>}>
+          <LandingMap {...props} className="h-full w-full" />
+        </Suspense>
+      ) : (
+        <div className="h-full w-full" aria-hidden="true" />
+      )}
+    </div>
+  );
+}
 
 
 function Icon({
@@ -335,7 +377,7 @@ function HowItWorks({ t }: { t: (key: string) => string }) {
                     className={`relative aspect-square max-w-sm mx-auto rounded-2xl bg-card border border-border/50 overflow-hidden ${index % 2 === 0 ? "lg:ml-auto" : "lg:mr-auto"
                       }`}
                   >
-                    <LandingMap
+                    <DeferredLandingMap
                       initialView={step.mapView}
                       className="w-full h-full"
                       interactive={false}

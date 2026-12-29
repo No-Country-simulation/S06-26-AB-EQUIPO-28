@@ -8,6 +8,7 @@ services:
       - .env
     environment:
       JAVA_OPTS: -Xms128m -Xmx300m -XX:MaxMetaspaceSize=128m -XX:+UseSerialGC
+      SPRING_PROFILES_ACTIVE: dev
     depends_on:
       postgres_db:
         condition: service_healthy
