@@ -2,7 +2,7 @@
 CREATE SCHEMA IF NOT EXISTS staging;
 
 -- 2. Tabla idéntica a assinantes.csv
-CREATE TABLE staging.assinantes (
+CREATE TABLE IF NOT EXISTS staging.assinantes (
     assinante_hash BIGINT,
     home_cluster VARCHAR(100),
     home_municipio VARCHAR(100),
@@ -13,7 +13,7 @@ CREATE TABLE staging.assinantes (
 );
 
 -- 3. Tabla idéntica a antenas_flp.csv
-CREATE TABLE staging.antennas (
+CREATE TABLE IF NOT EXISTS staging.antennas (
     ecgi VARCHAR(50),
     cluster VARCHAR(100),
     municipio VARCHAR(100),
@@ -22,7 +22,7 @@ CREATE TABLE staging.antennas (
 );
 
 -- 3. Tabla idéntica a tensor_concentracao.csv
-CREATE TABLE staging.tensor_concentracao (
+CREATE TABLE IF NOT EXISTS staging.tensor_concentracao (
     ecgi VARCHAR(50),
     cluster VARCHAR(100),
     municipio VARCHAR(100),

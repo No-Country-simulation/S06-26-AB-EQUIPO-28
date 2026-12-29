@@ -1,7 +1,6 @@
 package tech.nocountry.talent.appbitservice.demographics.interfaces.rest.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -27,7 +26,6 @@ import tech.nocountry.talent.appbitservice.demographics.interfaces.rest.resource
 @RequestMapping("/api/v1/demographics")
 @RequiredArgsConstructor
 @Validated
-@Profile("dev")
 public class DemographicsController implements DemographicsDocs {
 
     private final GetCitizensFilteredEndpoint getCitizensFilteredEndpoint;

@@ -1,7 +1,6 @@
 package tech.nocountry.talent.appbitservice.userandroles.interfaces.rest.controllers;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +18,6 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping(value = "/api/v1/roles", produces = MediaType.APPLICATION_JSON_VALUE)
-@Profile("dev")
 public class RolesController implements RolesDocs {
     private final GetAllRolesEndpoint getAllRolesEndpoint;
 

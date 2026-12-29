@@ -2,7 +2,6 @@ package tech.nocountry.talent.appbitservice.userandroles.interfaces.rest.control
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import org.springframework.context.annotation.Profile;
 import org.springframework.data.domain.Page;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -25,7 +24,6 @@ import java.util.UUID;
 @RequiredArgsConstructor
 @Validated
 @RequestMapping(value = "/api/v1/users", produces = MediaType.APPLICATION_JSON_VALUE)
-@Profile("dev")
 public class UsersController implements UsersDocs {
     private final UpdateUserEndpoint updateUserEndpoint;
     private final DeleteUserEndpoint deleteUserEndpoint;

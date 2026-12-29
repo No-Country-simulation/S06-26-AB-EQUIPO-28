@@ -12,30 +12,38 @@
 //   *           → redirect → /mapa
 // ---------------------------------------------------------------------------
 
+import { lazy, Suspense } from "react";
 import {
   BrowserRouter,
   Routes,
   Route,
   Navigate,
 } from "react-router-dom";
-import { LandingPage } from "@/pages/landing";
-import { MethodologyPage } from "@/pages/methodology";
-import { PanelDemoPage } from "@/pages/panel";
 import { AppLayout } from "@/app/layout";
+import { Spinner } from "@/shared/ui/Spinner";
+
+const LandingPage = lazy(() =>
+  import("@/pages/landing").then(({ LandingPage }) => ({ default: LandingPage })),
+);
+const MethodologyPage = lazy(() =>
+  import("@/pages/methodology").then(({ MethodologyPage }) => ({ default: MethodologyPage })),
+);
+const PanelDemoPage = lazy(() =>
+  import("@/pages/panel").then(({ PanelDemoPage }) => ({ default: PanelDemoPage })),
+);
 
 export function AppRouter() {
   return (
     <BrowserRouter>
       <AppLayout>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/metodologia" element={<MethodologyPage />} />
-          <Route path="/mapa" element={<PanelDemoPage />} />
-          <Route
-            path="*"
-            element={<Navigate to="/mapa" replace />}
-          />
-        </Routes>
+        <Suspense fallback={<div className="flex min-h-[40vh] items-center justify-center" role="status"><Spinner /></div>}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/metodologia" element={<MethodologyPage />} />
+            <Route path="/mapa" element={<PanelDemoPage />} />
+            <Route path="*" element={<Navigate to="/mapa" replace />} />
+          </Routes>
+        </Suspense>
       </AppLayout>
     </BrowserRouter>
   );

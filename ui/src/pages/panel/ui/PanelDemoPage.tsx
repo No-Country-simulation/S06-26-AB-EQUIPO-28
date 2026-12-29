@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback, useMemo, useEffect, useRef, startTransition } from "react"
+import { lazy, Suspense, useState, useCallback, useMemo, useEffect, useRef, startTransition } from "react"
 import {
   useLanguage,
   formatLocaleNumber,
@@ -11,8 +11,13 @@ import { useAppContext } from "@/app/providers/app-context"
 import { useRegionFilter } from "@/features/filter-by-region"
 import { useAskAi } from "@/features/ask-ai-query"
 import { useAlertMonitor, AlertHistoryPanel } from "@/features/alert-monitor"
-import { useExportPdf } from "@/shared/lib/pdf-export"
-import { Comparativo, AiQueryPanel, MentorshipGapsPanel, MentorshipProgramsPanel, EmployabilityGapsPanel, EmployabilityOdMatrixPanel, FloatingAntennaCard } from "@/widgets/panel"
+import { useExportPdf } from "@/shared/lib/pdf-export/useExportPdf"
+import { AiQueryPanel } from "@/widgets/panel/ui/AiQueryPanel"
+import { MentorshipGapsPanel } from "@/widgets/panel/ui/MentorshipGapsPanel"
+import { MentorshipProgramsPanel } from "@/widgets/panel/ui/MentorshipProgramsPanel"
+import { EmployabilityGapsPanel } from "@/widgets/panel/ui/EmployabilityGapsPanel"
+import { EmployabilityOdMatrixPanel } from "@/widgets/panel/ui/EmployabilityOdMatrixPanel"
+import { FloatingAntennaCard } from "@/widgets/panel/ui/FloatingAntennaCard"
 import { InteractiveMapWidget } from "@/widgets/interactive-map"
 import type { RegionPoint } from "@/widgets/interactive-map"
 import { Card, Spinner, BackendWakingUp, Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/shared/ui"
@@ -21,6 +26,10 @@ import { type Period, PERIOD_TRANSLATION_KEY } from "../model/filter-bar-types.t
 import { usePanelData } from "../model/usePanelData.ts"
 import { useMentorshipData } from "../model/useMentorshipData.ts"
 import { useEmployabilityData } from "../model/useEmployabilityData.ts"
+
+const Comparativo = lazy(() =>
+  import("@/widgets/panel/ui/Comparativo").then(({ Comparativo }) => ({ default: Comparativo })),
+)
 
 const LANGUAGE_OPTIONS = [
   { value: "es", label: "Español" },
@@ -832,7 +841,9 @@ export function PanelDemoPage() {
                 </div>
 
                 {comparativoRegiones.length >= 2 && (
-                  <Comparativo regiones={comparativoRegiones} chartData={chartData} />
+                  <Suspense fallback={<div className="flex min-h-48 items-center justify-center" role="status"><Spinner /></div>}>
+                    <Comparativo regiones={comparativoRegiones} chartData={chartData} />
+                  </Suspense>
                 )}
 
                 {comparativoRegiones.length < 2 && selectedComparativeRegions.length >= 2 && (

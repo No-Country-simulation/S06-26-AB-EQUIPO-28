@@ -32,6 +32,7 @@ public interface MentorshipProgramResourceAssembler {
     @Mapping(source = "focusArea.value", target = "focusArea")
     @Mapping(source = "modality.value", target = "modality")
     @Mapping(source = "targetAudience.value", target = "targetAudience")
+    @Mapping(source = "active", target = "isActive")
     MentorshipProgramResource toResource(MentorshipProgram program);
 
     /**
@@ -42,6 +43,7 @@ public interface MentorshipProgramResourceAssembler {
      */
     @Mapping(source = "focusArea.value", target = "focusArea")
     @Mapping(source = "modality.value", target = "modality")
+    @Mapping(source = "active", target = "isActive")
     MentorshipProgramSummaryResource toSummary(MentorshipProgram program);
 
     /**
